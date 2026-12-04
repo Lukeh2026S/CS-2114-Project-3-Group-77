@@ -6,9 +6,9 @@ public class Main {
     public static void main(String args[]) {
         Random rng = new Random();
         Airplane[] flights = {
-            new Airplane(101, "Atlanta", 450, "Standard", rng),
+            new Airplane(101, "Atlanta", 450, "Regional", rng),
             new Airplane(102, "Chicago", 600, "Standard", rng),
-            new Airplane(103, "Los Angeles", 2200, "Standard", rng)
+            new Airplane(103, "Los Angeles", 2200, "Jumbo", rng)
         };
         UserSim[] sims = new UserSim[flights.length];
         for (int i = 0; i < flights.length; i++) {
@@ -52,7 +52,15 @@ public class Main {
                     if (chosen != null) {
                         view.showError("You already picked a flight to " + chosen.getDestination());
                     }
-                        view.showFlights(flights);
+                        String[] destination = new String[flights.length]; 
+                        int[] flightNumber = new int[flights.length];
+                        int[] distance = new int[flights.length];
+                        for(int i = 0; i < flights.length; i++) {
+                            destination[i] = flights[i].getDestination();
+                            flightNumber[i] = flights[i].getFlightNumber();
+                            distance[i] = flights[i].getDistance();
+                        }
+                        view.showFlights(destination, flightNumber, distance);
                         int pick = askNumber(view, "Pick a flight (b to go back): ", 1, flights.length, true);
                         if (pick != -1) {
                             chosen = flights[pick - 1];
@@ -99,6 +107,30 @@ public class Main {
                                         ticket.getBoardingGroup(), ticket.getPrice());
                             }
                         }
+                    }
+                } else if(choice == 3) {
+                    if (chosen == null) {
+                        view.showError("Choose a flight first.");
+                    } else if (user.getTicket() == null) {
+                        view.showError("You need to have a ticket.");
+                    } else {
+                        boarding.openBoarding(user);
+                        view.showBoardingOpened(boarding.getGroupOf(user), boarding.getIndexOf(user), boarding.getPeopleAheadOf(user));
+                        boolean announced = false;
+                        while (!boarding.isEmpty()) {
+                            boarding.boardNext(user);
+                            if (!boarding.IsUserBoarded(user)) {
+                                view.showBoardingProgress(boarding.getPeopleAheadOf(user));
+                            } else if (!announced) {
+                                announced = true;
+                                view.showMessage("  Your turn! You step onto the plane.");
+                            }
+                        }
+                        view.showMessage("Boarding is complete. The doors are closing.");
+                        user.addMiles(chosen.getDistance());
+                        view.showMessage("The plane takes off for " + chosen.getDestination() + "! You earned " + chosen.getDistance() + " miles.");
+                        chosen = null;
+                        user.setTicket(null);
                     }
                 } else {
                     view.showMessage("Goodbye!");

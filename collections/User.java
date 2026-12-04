@@ -44,6 +44,7 @@ public class User {
     public Ticket getTicket() {
         return ticket;
     }
+
     void spend(int amount) {
         if (amount > money) {
             throw new IllegalArgumentException(

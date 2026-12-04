@@ -96,6 +96,9 @@ public class Boarding {
 
     private final Queue[] queues = new Queue[4];
     private final Queue boarded = new Queue();
+    private boolean open;
+
+
     public Boarding() {
         for (int i = 0; i < 4; i++) {
             queues[i] = new Queue();
@@ -107,7 +110,7 @@ public class Boarding {
     }
 
     public void addToLine(User user) {
-        int g = groupOf(user);
+        int g = getGroupOf(user);
         if (queues[g].contains(user) || boarded.contains(user)) {
             throw new IllegalArgumentException("That user is already in a line");
         }
@@ -115,7 +118,7 @@ public class Boarding {
     }
 
     public void addToLineFirst(User user) {
-        int g = groupOf(user);
+        int g = getGroupOf(user);
         if (queues[g].contains(user) || boarded.contains(user)) {
             throw new IllegalArgumentException("That user is already in a line");
         }
@@ -149,7 +152,33 @@ public class Boarding {
         return true;
     }
 
-    private int groupOf(User u) {
+    /** Puts the pilot and crew at the front of PRIORITY. Returns the player's status array. */
+    public void openBoarding(User player) {
+        if (open) {
+            throw new IllegalStateException("Boarding is already open");
+        }
+        if (player == null) {
+            throw new IllegalArgumentException("A player is required");
+        }
+        if (queues[getGroupOf(player)].indexOf(player)== -1) {
+            throw new IllegalArgumentException("That user is not in a boarding line");
+        }
+        addToLineFirst(new User("Flight attendant", 0, false, false, true));
+        addToLineFirst(new User("Flight attendant", 0, false, false, true));
+        addToLineFirst(new User("Captain", 0, false, false, true));
+        open = true;
+    }
+
+    /** Boards the next person in line. Returns the player's updated status array. */
+    public void boardNext(User player) {
+        if (!open) {
+            throw new IllegalStateException("Boarding has not opened yet");
+        }
+        User next = dequeue();
+        boarded.addLast(next);
+    }
+    
+    public int getGroupOf(User u) {
         if (u == null) {
             throw new IllegalArgumentException("Cannot queue a null user");
         }
@@ -160,6 +189,22 @@ public class Boarding {
             throw new IllegalArgumentException("Only users with a ticket can board");
         }
         return u.getTicket().getBoardingGroup();
+    }
+    
+    public int getIndexOf(User u) {
+        return queues[getGroupOf(u)].indexOf(u);
+    }
+    
+    public int getPeopleAheadOf(User u) {
+        int ahead = getIndexOf(u);
+        for (int i = 0; i < getGroupOf(u); i++) {
+            ahead += queues[i].size();
+        }
+        return ahead;
+    }
+    
+    public boolean IsUserBoarded(User u) {
+        return boarded.contains(u);
     }
 
     public static int groupFor(boolean vip, boolean randomSeat, boolean rearHalf) {
