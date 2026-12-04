@@ -92,6 +92,12 @@ public class Boarding {
         public boolean contains(User user) {
             return indexOf(user) != -1;
         }
+
+        void clear() {
+            head = null;
+            tail = null;
+            size = 0;
+        }
     }
 
     private final Queue[] queues = new Queue[4];
@@ -205,6 +211,10 @@ public class Boarding {
     
     public boolean IsUserBoarded(User u) {
         return boarded.contains(u);
+    }
+
+    public void clearBoarded() {
+        boarded.clear();
     }
 
     public static int groupFor(boolean vip, boolean randomSeat, boolean rearHalf) {

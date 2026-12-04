@@ -42,13 +42,12 @@ public class Main {
             boolean running = true;
             while (running) {
                 view.showMainMenu(user.getName(), user.getMoney(), user.getMiles());
-                int choice = askNumber(view, "Choose an option: ", 1, 3, false);
+                int choice = askNumber(view, "Choose an option: ", 1, 4, false);
                 if (chosen != null) {
                         view.showSeatMap(chosen.getVipSeat(), chosen.getSeat(), chosen.getPrices());
                 }
 
                 if (choice == 1) {
-                    // choose a flight and fill the plane with simulated passengers
                     if (chosen != null) {
                         view.showError("You already picked a flight to " + chosen.getDestination());
                     }
@@ -131,8 +130,9 @@ public class Main {
                         view.showMessage("The plane takes off for " + chosen.getDestination() + "! You earned " + chosen.getDistance() + " miles.");
                         chosen = null;
                         user.setTicket(null);
+                        boarding.clearBoarded();
                     }
-                } else {
+                } else if(choice == 4) {
                     view.showMessage("Goodbye!");
                     running = false;
                 }

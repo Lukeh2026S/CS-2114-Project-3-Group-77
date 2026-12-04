@@ -17,7 +17,7 @@ public class Menu {
     }
 
     public void showError(String message) {
-        System.out.println("! " + message);
+        System.out.println(message);
     }
 
     public void showMainMenu(String name, int money, int miles) {
