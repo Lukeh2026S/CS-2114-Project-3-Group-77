@@ -1,0 +1,12 @@
+What changed from the spec, and why?
+  We add new a class, UserSim, and changed how the classes interacted with each other. 
+What does “separation of concerns” mean to you after this project?
+  It means to have parts of the code that don't interact with each other such as model and view in an MVC. This is to prevent future updates from breaking more than just one part of the codebase. 
+Where did keeping the model and view apart pay off?
+  It allowed me to add methods to the view and model easy because they have no overlap so the changes don't affect the working implemented methods. It also allows the junit tests to test the output of model methods a lot easier instead of having to read what's printed on the screen.
+What did adding your D4 feature reveal about your design — and what would you draw differently if you started over?
+  The D4 change of changing the process of how the user chooses a seat revealed that the MVC design was a good design choice for this project since it was easy to implement. If I started over, I would  make the process linear and not the user having to select what they want to do.
+Where did MVC feel like overhead, and how did you handle it?
+  It was annoying having to organize the controller with all of the information that needed to be passed from model to view. This requires all data in model classes to have a getter method to get access to it. This causes more methods to be needed in some places.
+How did your approach to using GenAI shift across all three projects? (Draw on your GenAI notes from each deliverable.)
+  My opinion on Gen AI has barely changed. I think it is not very useful on the size of project we are making now because they are doable without AI. AI also causes people to put in less effort into their work and usually don't check if their code has mistakes. This can cause some others peoples code to not work because of mistake tying group projects together.
