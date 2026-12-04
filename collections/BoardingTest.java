@@ -226,4 +226,177 @@ class BoardingTest {
     void testGroupForDefault() {
         assertEquals(2, Boarding.groupFor(false, false, false));
     }
+
+    /** Verifies openBoarding throws if boarding is already open. */
+    @Test
+    void testOpenBoardingAlreadyOpen() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        boarding.openBoarding(u);
+        assertThrows(IllegalStateException.class, () -> boarding.openBoarding(u));
+    }
+
+    /** Verifies openBoarding throws if player is null. */
+    @Test
+    void testOpenBoardingNullPlayer() {
+        assertThrows(IllegalArgumentException.class, () -> boarding.openBoarding(null));
+    }
+
+    /** Verifies openBoarding throws if player is not in a line. */
+    @Test
+    void testOpenBoardingNotInLine() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        assertThrows(IllegalArgumentException.class, () -> boarding.openBoarding(u));
+    }
+
+    /** Verifies openBoarding adds crew to the front of group 0. */
+    @Test
+    void testOpenBoardingAddsCrew() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        boarding.openBoarding(u);
+        assertEquals(3, boarding.getQueue(0).size());
+    }
+
+    /** Verifies boardNext throws if boarding has not opened. */
+    @Test
+    void testBoardNextNotOpen() {
+        assertThrows(IllegalStateException.class, () -> boarding.boardNext(null));
+    }
+
+    /** Verifies boardNext removes the first user from the queue. */
+    @Test
+    void testBoardNext() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        boarding.openBoarding(u);
+        boarding.boardNext(u);
+        assertEquals(2, boarding.getQueue(0).size());
+    }
+
+    /** Verifies boardNext moves the user to the boarded queue. */
+    @Test
+    void testBoardNextBoardsUser() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        boarding.openBoarding(u);
+        boarding.boardNext(u);
+        boarding.boardNext(u);
+        boarding.boardNext(u);
+        boarding.boardNext(u);
+        assertTrue(boarding.IsUserBoarded(u));
+    }
+
+    /** Verifies IsUserBoarded returns false before the user boards. */
+    @Test
+    void testIsUserBoardedFalse() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        assertFalse(boarding.IsUserBoarded(u));
+    }
+
+    /** Verifies getGroupOf returns 0 for a crew member. */
+    @Test
+    void testGetGroupOfCrew() {
+        User crew = new User("Captain", 0, false, false, true);
+        assertEquals(0, boarding.getGroupOf(crew));
+    }
+
+    /** Verifies getGroupOf throws for a null user. */
+    @Test
+    void testGetGroupOfNull() {
+        assertThrows(IllegalArgumentException.class, () -> boarding.getGroupOf(null));
+    }
+
+    /** Verifies getGroupOf throws for a user with no ticket. */
+    @Test
+    void testGetGroupOfNoTicket() {
+        User u = new User("A", 100, false);
+        assertThrows(IllegalArgumentException.class, () -> boarding.getGroupOf(u));
+    }
+
+    /** Verifies getIndexOf returns the correct position. */
+    @Test
+    void testGetIndexOf() {
+        User u1 = new User("A", 5000, false);
+        User u2 = new User("B", 5000, false);
+        plane.buyChosenSeat(u1, 4, 0);
+        plane.buyChosenSeat(u2, 5, 0);
+        boarding.addToLine(u1);
+        boarding.addToLine(u2);
+        assertEquals(1, boarding.getIndexOf(u2));
+    }
+
+    /** Verifies getIndexOf returns -1 when user is not in the queue. */
+    @Test
+    void testGetIndexOfNotFound() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        assertEquals(-1, boarding.getIndexOf(u));
+    }
+
+    /** Verifies getPeopleAheadOf returns 0 for the first user in line. */
+    @Test
+    void testGetPeopleAheadOfFirst() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        assertEquals(0, boarding.getPeopleAheadOf(u));
+    }
+
+    /** Verifies getPeopleAheadOf counts users ahead in the same group. */
+    @Test
+    void testGetPeopleAheadOfSameGroup() {
+        User u1 = new User("A", 5000, false);
+        User u2 = new User("B", 5000, false);
+        plane.buyChosenSeat(u1, 4, 0);
+        plane.buyChosenSeat(u2, 5, 0);
+        boarding.addToLine(u1);
+        boarding.addToLine(u2);
+        assertEquals(1, boarding.getPeopleAheadOf(u2));
+    }
+
+    /** Verifies getPeopleAheadOf includes users in higher-priority groups. */
+    @Test
+    void testGetPeopleAheadOfHigherPriority() {
+        User u1 = new User("A", 5000, false);
+        User u2 = new User("B", 5000, false);
+        plane.buyChosenSeat(u1, 4, 0);
+        plane.buyChosenSeat(u2, 5, 0);
+        boarding.addToLine(u1);
+        boarding.addToLine(u2);
+        User vip = new User("C", 5000, true);
+        plane.buyChosenSeat(vip, 6, 0);
+        boarding.addToLine(vip);
+        assertEquals(2, boarding.getPeopleAheadOf(u2));
+    }
+
+    /** Verifies addToLineFirst throws if the user is already queued. */
+    @Test
+    void testAddToLineFirstDuplicate() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        assertThrows(IllegalArgumentException.class, () -> boarding.addToLineFirst(u));
+    }
+
+    /** Verifies addToLine throws if the user is already boarded. */
+    @Test
+    void testAddToLineAlreadyBoarded() {
+        User u = new User("A", 5000, false);
+        plane.buyChosenSeat(u, 4, 0);
+        boarding.addToLine(u);
+        boarding.openBoarding(u);
+        boarding.boardNext(u);
+        boarding.boardNext(u);
+        boarding.boardNext(u);
+        boarding.boardNext(u);
+        assertThrows(IllegalArgumentException.class, () -> boarding.addToLine(u));
+    }
 }   
