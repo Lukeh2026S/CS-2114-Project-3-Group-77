@@ -6,8 +6,17 @@ To run this project, download all of the files together. Then run the main branc
 
 
 Attribution — 
-
-Luke - helped with all files and wrote the menu class and changed desgin to mvc, reviewed and revised other classes wrote the test classes.
-
+main - Luke helped write code and logic
+menu - Luke helped write print methods
+Ticket - Luke helped write structure and methods
+User - Luke helped write structure and methods
+airplane - Luke helped write data structure and methods for this class
+usersim - Luke helped write class to help fill up queue
+Boarding - Luke helped write structure and methods and queue implementation
+TicketTest - Luke helped write tests to cover methods
+UserTest - Luke helped write tests to cover methods
+airplaneTest - Luke helped write tests to cover methods
+usersimTest - Luke helped write tests to cover methods
+BoardingTest - Luke helped write tests to cover methods
 
 We did not use Gen AI in our project.
